@@ -526,6 +526,46 @@ export async function demoteHelper(userId: string, programId: string) {
   });
   revalidatePath(`/programs/${programId}/settings`);
 }
+export async function reassignPoc(userId: string, programId: string) {
+  await throwIfNoAuth();
+  const admin = await isAdmin();
+  if (!admin) throw new Error("unauthorized");
+
+  const program = await prisma.program.findUnique({
+    where: {
+      id: programId,
+    },
+  });
+  if (!program) throw new Error("Program not found");
+  if (!program.managed)
+    throw new Error("This program is not a managed program");
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+  if (!user) throw new Error("Selected user is not registered on Unified Help");
+
+  await prisma.program.update({
+    where: {
+      id: programId,
+    },
+    data: {
+      poc: {
+        connect: {
+          id: userId,
+        },
+      },
+      usersOrganizing: {
+        connect: {
+          id: userId,
+        },
+      },
+    },
+  });
+  revalidatePath(`/programs/${programId}/settings`);
+}
 export async function createTag(name: string, programId: string) {
   await throwIfNoAuth();
   const org = await isOrg(programId);
