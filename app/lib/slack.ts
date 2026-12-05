@@ -204,7 +204,7 @@ export async function replyAsUser(
     elements: [
       {
         type: "mrkdwn",
-        text: `<@${safeUserId}> | Sent with <https://unified.help.hackclub.com|Unified Help> | <https://unified.help.hackclub.com/programs/${safeProgramId}/ticket/${safeTicketId}|View ticket>`,
+        text: `<@${safeUserId}> | Sent with <https://unified-help.onrender.com/|Unified Help Takeoff!> | <https://unified-help.onrender.com/programs/${safeProgramId}/ticket/${safeTicketId}|View ticket>`,
       },
     ],
   };
@@ -331,7 +331,7 @@ export async function postMacroMessage(
         elements: [
           {
             type: "mrkdwn",
-            text: `<https://unified.help.hackclub.com/programs/${programId}/ticket/${ticketId}|Open with Unified Help>`,
+            text: `<https://unified-help.onrender.com/programs/${programId}/ticket/${ticketId}|Open with Unified Help>`,
           },
         ],
       },
@@ -392,7 +392,7 @@ export async function reopenMessage(
         elements: [
           {
             type: "mrkdwn",
-            text: `<https://unified.help.hackclub.com/programs/${programId}/ticket/${ticketId}|Open with Unified Help>`,
+            text: `<https://unified-help.onrender.com/programs/${programId}/ticket/${ticketId}|Open with Unified Help Takeoff!>`,
           },
         ],
       },
