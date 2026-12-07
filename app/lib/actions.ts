@@ -7,12 +7,10 @@ import { prisma } from "./prisma";
 import {
   createUser,
   isParentMessageDeleted,
-  postMacroMessage,
   postMessageAsResolver,
-  reopenMessage,
   replyAsUser,
+  sendAssignmentDM,
 } from "./slack";
-import { getManagedProgramMacro } from "./constants";
 import { redirect } from "next/navigation";
 import { canCreateManagedProgram, isAdmin, isHelper, isOrg } from "./data";
 import { throwIfNoAuth } from "./data";
@@ -528,6 +526,46 @@ export async function demoteHelper(userId: string, programId: string) {
   });
   revalidatePath(`/programs/${programId}/settings`);
 }
+export async function reassignPoc(userId: string, programId: string) {
+  await throwIfNoAuth();
+  const admin = await isAdmin();
+  if (!admin) throw new Error("unauthorized");
+
+  const program = await prisma.program.findUnique({
+    where: {
+      id: programId,
+    },
+  });
+  if (!program) throw new Error("Program not found");
+  if (!program.managed)
+    throw new Error("This program is not a managed program");
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId,
+    },
+  });
+  if (!user) throw new Error("Selected user is not registered on Unified Help");
+
+  await prisma.program.update({
+    where: {
+      id: programId,
+    },
+    data: {
+      poc: {
+        connect: {
+          id: userId,
+        },
+      },
+      usersOrganizing: {
+        connect: {
+          id: userId,
+        },
+      },
+    },
+  });
+  revalidatePath(`/programs/${programId}/settings`);
+}
 export async function createTag(name: string, programId: string) {
   await throwIfNoAuth();
   const org = await isOrg(programId);
@@ -655,6 +693,24 @@ export async function assignTicketToHelper(
       status: ticket.status === 0 ? 1 : ticket.status,
     },
   });
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  if (session?.user?.slackId !== helperId) {
+    try {
+      await sendAssignmentDM(
+        helperId,
+        ticket.program.channelId,
+        ticket.messageId,
+        ticketId,
+        programId,
+        ticket.program.name
+      );
+    } catch (e) {
+      console.error("Failed to send assignment DM: ", e);
+    }
+  }
 
   revalidatePath(`/programs/${programId}/ticket/${ticketId}`);
 }

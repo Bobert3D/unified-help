@@ -50,6 +50,7 @@ import {
   demoteHelper,
   lookupSlackUser,
   promoteHelper,
+  reassignPoc,
   removeHelper,
   saveHelperChannelId,
   saveUserGroup,
@@ -317,6 +318,23 @@ export default function ProgramSettings({
   async function handleDemoteUser(id: string) {
     await demoteHelper(id, program.id);
     toast("Demoted helper", {
+      indicator: <CheckIcon />,
+      variant: "success",
+    });
+  }
+
+  async function handleReassignPoc(userId: string) {
+    try {
+      await reassignPoc(userId, program.id);
+    } catch (e) {
+      toast("Could not reassign the PoC", {
+        description: e instanceof Error ? e.message : undefined,
+        indicator: <TriangleAlertIcon />,
+        variant: "danger",
+      });
+      return;
+    }
+    toast("Reassigned PoC", {
       indicator: <CheckIcon />,
       variant: "success",
     });
@@ -916,6 +934,62 @@ export default function ProgramSettings({
                               </Modal.Backdrop>
                             </Modal>
                           ))}
+                        {isAdmin &&
+                          program.managed &&
+                          u.users.length > 0 &&
+                          !isPocUser(u.users[u.users.length - 1].id) && (
+                            <Modal>
+                              <Button variant="secondary">
+                                <ShieldIcon /> Reassign PoC
+                              </Button>
+                              <Modal.Backdrop>
+                                <Modal.Container>
+                                  <Modal.Dialog>
+                                    <Modal.CloseTrigger />
+                                    <Modal.Header>
+                                      <Modal.Heading>
+                                        Reassign PoC of {program.name} to{" "}
+                                        {u.username}?
+                                      </Modal.Heading>
+                                    </Modal.Header>
+                                    <Modal.Body>
+                                      <div className="flex flex-row gap-2 items-center">
+                                        <Avatar size="sm">
+                                          <Avatar.Image
+                                            src={`https://cachet.dunkirk.sh/users/${u.id}/r`}
+                                            alt="Profile picture"
+                                          />
+                                          <Avatar.Fallback>
+                                            {u.username.substring(0, 1)}
+                                          </Avatar.Fallback>
+                                        </Avatar>
+                                        <p>
+                                          <b>{u.username}</b> will become the
+                                          PoC of <b>{program.name}</b> and an
+                                          organizer. The current PoC will keep
+                                          their organizer role.
+                                        </p>
+                                      </div>
+                                    </Modal.Body>
+                                    <Modal.Footer>
+                                      <Button
+                                        slot="close"
+                                        variant="primary"
+                                        onClick={() =>
+                                          handleReassignPoc(
+                                            u.users[u.users.length - 1].id,
+                                          )
+                                        }
+                                      >
+                                        <ShieldIcon />
+                                        Reassign
+                                      </Button>
+                                    </Modal.Footer>
+                                  </Modal.Dialog>
+                                </Modal.Container>
+                              </Modal.Backdrop>
+                            </Modal>
+                          )}
                         {isPocSlackUser(u.id) ? (
                           <Tooltip delay={0}>
                             <Tooltip.Trigger>
