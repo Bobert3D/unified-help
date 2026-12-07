@@ -92,6 +92,7 @@ export default function TicketUI({
   } = useSWR<TicketWithReplies>(`/api/ticket/${id}`, fetcher, {
     refreshInterval: REFRESH_INTERVAL,
   });
+}
 
   const { data: attachmentsData } = useSWR<{
     attachments: Record<string, SlackAttachment[]>;
@@ -212,11 +213,10 @@ export default function TicketUI({
 
   async function handleLinkSlack() {
     setLinkingSlack(true);
-    await authClient.oauth2.link({
+    await authClient.linkSocial({ provider: "slack", callbackURL: window.location.href });
       providerId: "slack",
-      callbackURL: `/programs/${programId}/ticket/${id}`,
-    });
-  }
+      callbackURL; `/programs/${programId}/ticket/${id}`,
+
 
   async function handleTicketDelete() {
     if (ticket) deleteTicket(ticket.id);
