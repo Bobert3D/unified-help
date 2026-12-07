@@ -210,12 +210,18 @@ export default function TicketUI({
     }
   }
 
-  async function handleLinkSlack() {
-    setLinkingSlack(true);
-    await authClient.linkSocial({ provider: "slack", callbackURL: window.location.href });
-      providerId: "slack",
-      callbackURL; `/programs/${programId}/ticket/${id}`,
-
+async function handleLinkSlack() {
+  setLinkingSlack(true);
+  try {
+    await authClient.linkSocial({
+      provider: "slack",
+      callbackURL: `/programs/${programId}/ticket/${id}`,
+    });
+  } catch (error) {
+    console.error("Failed to link Slack:", error);
+    setLinkingSlack(false);
+  }
+}
 
   async function handleTicketDelete() {
     if (ticket) deleteTicket(ticket.id);
@@ -1061,4 +1067,4 @@ export default function TicketUI({
       )}
     </>
   );
-  }}
+}
