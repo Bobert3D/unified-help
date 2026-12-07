@@ -92,7 +92,6 @@ export default function TicketUI({
   } = useSWR<TicketWithReplies>(`/api/ticket/${id}`, fetcher, {
     refreshInterval: REFRESH_INTERVAL,
   });
-}
 
   const { data: attachmentsData } = useSWR<{
     attachments: Record<string, SlackAttachment[]>;
@@ -1062,4 +1061,4 @@ export default function TicketUI({
       )}
     </>
   );
-}
+  }}
