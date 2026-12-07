@@ -267,12 +267,21 @@ export default function TicketUI({
 async function handleLinkSlack() {
   setLinkingSlack(true);
   try {
-    await authClient.linkSocial({
-      provider: "slack",
+    const res = await authClient.oauth2.link({
+      providerId: "slack",
       callbackURL: `/programs/${programId}/ticket/${id}`,
     });
-  } catch (error) {
-    console.error("Failed to link Slack:", error);
+
+    if (res?.error) {
+      throw new Error(res.error.message || "Failed to link Slack");
+    }
+  } catch (e) {
+    console.error(e);
+    toast("Unable to link your Slack account", {
+      indicator: <TriangleAlertIcon />,
+      variant: "danger",
+    });
+  } finally {
     setLinkingSlack(false);
   }
 }

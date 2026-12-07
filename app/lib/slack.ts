@@ -304,7 +304,7 @@ export async function sendAssignmentDM(
     channel: channelId,
     message_ts: threadTs,
   });
-  const ticketUrl = `https://unified.help.hackclub.com/programs/${programId}/ticket/${ticketId}`;
+  const ticketUrl = `https://unified-help.onrender.com/programs/${programId}/ticket/${ticketId}`;
   const text = `You've been assigned to a ${programName} ticket on Unified Help.\nOpen Slack thread: ${permalink}\nOpen on Unified Help: ${ticketUrl}`;
   await web.chat.postMessage({
     channel: assigneeId,
